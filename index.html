@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Пион для Киры</title>
+<style>
+  body {
+    margin: 0;
+    background: #0d0d12;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: "Courier New", monospace;
+    overflow: hidden;
+  }
+  pre {
+    color: #ffb3c6;
+    font-size: 15px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: pre;
+    text-shadow: 0 0 8px rgba(255, 150, 190, 0.5);
+  }
+  .love {
+    color: #ff6f91;
+    font-size: 26px;
+    text-shadow: 0 0 14px rgba(255, 90, 140, 0.85);
+    letter-spacing: 2px;
+    margin-top: 10px;
+  }
+  .heart {
+    color: #ff3d6e;
+    text-shadow: 0 0 16px rgba(255, 40, 100, 0.9);
+  }
+</style>
+</head>
+<body>
+<pre id="stage"></pre>
+
+<script>
+const stage = document.getElementById('stage');
+
+// Стадии раскрытия пиона: от плотного бутона к пышному цветку
+const frames = [
+`      .--.
+     ( () )
+      \  /
+       ||`,
+`       .-.
+      (   )
+     (     )
+      \   /
+       \ /
+        |`,
+`       .-""-.
+      /  ()  \\
+     |  ()()  |
+      \\  ()  /
+       '-..-'
+         ||`,
+`      .-""""-.
+     / ()()() \\
+    | ()()()() |
+    | ()()()() |
+     \\ ()()() /
+      '-....-'
+         ||`,
+`     .-""""""-.
+    / ()()()() \\
+   / ()()()()() \\
+  | ()()()()()() |
+  | ()()()()()() |
+  | ()()()()()() |
+   \\ ()()()()() /
+    \\ ()()()() /
+     '-......-'
+         ||
+        /||\\
+       //||\\\\
+      // || \\\\
+        /  \\
+       /    \\
+      ~      ~`,
+`    .-""""""""-.
+   / ()()()()() \\
+  / ()()()()()() \\
+ | ()()()()()()() |
+ | ()()()()()()() |
+ | ()()()()()()() |
+ | ()()()()()()() |
+  \\ ()()()()()() /
+   \\ ()()()()() /
+    '-........-'
+         ||
+        /||\\
+       //||\\\\
+      // || \\\\
+     //  ||  \\\\
+        /  \\
+       /    \\
+      ~      ~`
+];
+
+const message = "кира, я тебя люблю";
+const hearts = ["❤", "♥", "❥", "♡", "❤", "♥", "❥", "♡"];
+
+let frameIndex = 0;
+
+function drawFrame(frame) {
+  stage.innerHTML = `<span>${frame.replace(/ /g, '&nbsp;')}</span>`;
+}
+
+function animateOpen() {
+  if (frameIndex < frames.length - 1) {
+    drawFrame(frames[frameIndex]);
+    frameIndex++;
+    setTimeout(animateOpen, 650);
+  } else {
+    drawFrame(frames[frameIndex]);
+    setTimeout(typeMessage, 500);
+  }
+}
+
+let charIndex = 0;
+let loveLine = "";
+
+function typeMessage() {
+  if (charIndex < message.length) {
+    loveLine += message[charIndex];
+    charIndex++;
+    renderTyping();
+    setTimeout(typeMessage, 110);
+  } else {
+    renderTyping();
+    setTimeout(drawFinal, 600);
+  }
+}
+
+function renderTyping() {
+  const cursor = charIndex < message.length ? "▊" : "";
+  stage.innerHTML =
+    `<span>${frames[frames.length - 1].replace(/ /g, '&nbsp;')}</span>\n\n` +
+    `<span class="love">${loveLine}${cursor}</span>`;
+}
+
+function drawFinal() {
+  stage.innerHTML =
+    `<span>${frames[frames.length - 1].replace(/ /g, '&nbsp;')}</span>\n\n` +
+    `<span class="love">${message}</span>\n` +
+    `<span class="heart">${hearts.join(" ")}</span>`;
+}
+
+animateOpen();
+</script>
+</body>
+</html>
