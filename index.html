@@ -2,157 +2,151 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Пион для Киры</title>
 <style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    margin: 0;
-    background: #0d0d12;
+    background: radial-gradient(circle at center, #1a0a14 0%, #08030a 100%);
+    min-height: 100vh;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
     font-family: "Courier New", monospace;
     overflow: hidden;
   }
-  pre {
-    color: #ffb3c6;
-    font-size: 15px;
-    line-height: 1.15;
+  .flower {
+    color: #ff8fa3;
+    font-size: clamp(10px, 1.8vw, 16px);
+    line-height: 1.1;
     text-align: center;
     white-space: pre;
-    text-shadow: 0 0 8px rgba(255, 150, 190, 0.5);
+    text-shadow: 0 0 10px rgba(255, 100, 150, 0.7), 0 0 25px rgba(255, 50, 100, 0.4);
+    opacity: 0;
+    transition: opacity 1.5s ease;
   }
+  .flower.show { opacity: 1; }
+
   .love {
-    color: #ff6f91;
-    font-size: 26px;
-    text-shadow: 0 0 14px rgba(255, 90, 140, 0.85);
+    color: #ff4d79;
+    font-size: clamp(18px, 3vw, 32px);
+    font-weight: bold;
     letter-spacing: 2px;
+    margin-top: 25px;
+    text-shadow: 0 0 12px rgba(255, 60, 120, 0.9), 0 0 30px rgba(255, 0, 80, 0.6);
+    min-height: 1.2em;
+  }
+  .cursor {
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hearts {
     margin-top: 10px;
+    font-size: 20px;
+    color: #ff2e63;
+    text-shadow: 0 0 15px #ff2e63;
+    opacity: 0;
+    transition: opacity 1s ease;
   }
-  .heart {
-    color: #ff3d6e;
-    text-shadow: 0 0 16px rgba(255, 40, 100, 0.9);
-  }
+  .hearts.show { opacity: 1; }
 </style>
 </head>
 <body>
-<pre id="stage"></pre>
+
+<pre class="flower" id="flower"></pre>
+<div class="love" id="love"></div>
+<div class="hearts" id="hearts">❤ ♥ ❤ ♥ ❤ ♥ ❤</div>
 
 <script>
-const stage = document.getElementById('stage');
-
-// Стадии раскрытия пиона: от плотного бутона к пышному цветку
 const frames = [
-`      .--.
-     ( () )
-      \  /
-       ||`,
-`       .-.
-      (   )
-     (     )
-      \   /
-       \ /
-        |`,
-`       .-""-.
-      /  ()  \\
-     |  ()()  |
-      \\  ()  /
-       '-..-'
-         ||`,
 `      .-""""-.
-     / ()()() \\
-    | ()()()() |
-    | ()()()() |
-     \\ ()()() /
-      '-....-'
-         ||`,
-`     .-""""""-.
-    / ()()()() \\
-   / ()()()()() \\
-  | ()()()()()() |
-  | ()()()()()() |
-  | ()()()()()() |
-   \\ ()()()()() /
-    \\ ()()()() /
-     '-......-'
+     /  .--.  \\
+    /  /    \\  \\
+   |  |  ()  |  |
+   |  |  ()  |  |
+    \\  \\    /  /
+     \\  '--'  /
+      '-....-'`,
+`      .-""""""-.
+     /  .-""-.  \\
+    /  / .--. \\  \\
+   |  | ( () ) |  |
+   |  |  (  )  |  |
+   |  | ( () ) |  |
+    \\  \\ '--' /  /
+     \\  '-..-'  /
+      '-......-'`,
+`     .-""""""""-.
+    /  .-""""-.  \\
+   /  / .-""-. \\  \\
+  |  | / (()) \\ |  |
+  |  | | (()) | |  |
+  |  | | (()) | |  |
+  |  | \\ (()) / |  |
+   \\  \\ '-..-' /  /
+    \\  '-....-'  /
+     '-........-'`,
+`    .-""""""""""-.
+   /  .-""""""-.  \\
+  /  / .-""""-. \\  \\
+ |  | / .-""-. \\ |  |
+ |  | | / () \\ | |  |
+ |  | | | () | | |  |
+ |  | | \\ () / | |  |
+ |  | \\ '-..-' / |  |
+  \\  \\ '-....-' /  /
+   \\  '-......-'  /
+    '-..........-'`,
+`    .-""""""""""-.
+   /  .-""""""-.  \\
+  /  / .-""""-. \\  \\
+ |  | / .-""-. \\ |  |
+ |  | | ( () ) | |  |
+ |  | | ( () ) | |  |
+ |  | | ( () ) | |  |
+ |  | \\  '--'  / |  |
+  \\  \\ '-....-' /  /
+   \\  '-......-'  /
+    '-..........-'
          ||
         /||\\
        //||\\\\
-      // || \\\\
-        /  \\
-       /    \\
-      ~      ~`,
-`    .-""""""""-.
-   / ()()()()() \\
-  / ()()()()()() \\
- | ()()()()()()() |
- | ()()()()()()() |
- | ()()()()()()() |
- | ()()()()()()() |
-  \\ ()()()()()() /
-   \\ ()()()()() /
-    '-........-'
-         ||
-        /||\\
-       //||\\\\
-      // || \\\\
-     //  ||  \\\\
-        /  \\
-       /    \\
       ~      ~`
 ];
 
+const flowerEl = document.getElementById('flower');
+const loveEl = document.getElementById('love');
+const heartsEl = document.getElementById('hearts');
+
+let i = 0;
+function animateFlower() {
+  if (i < frames.length) {
+    flowerEl.textContent = frames[i];
+    flowerEl.classList.add('show');
+    i++;
+    setTimeout(animateFlower, 700);
+  } else {
+    setTimeout(typeText, 500);
+  }
+}
+
 const message = "кира, я тебя люблю";
-const hearts = ["❤", "♥", "❥", "♡", "❤", "♥", "❥", "♡"];
-
-let frameIndex = 0;
-
-function drawFrame(frame) {
-  stage.innerHTML = `<span>${frame.replace(/ /g, '&nbsp;')}</span>`;
-}
-
-function animateOpen() {
-  if (frameIndex < frames.length - 1) {
-    drawFrame(frames[frameIndex]);
-    frameIndex++;
-    setTimeout(animateOpen, 650);
-  } else {
-    drawFrame(frames[frameIndex]);
-    setTimeout(typeMessage, 500);
-  }
-}
-
 let charIndex = 0;
-let loveLine = "";
 
-function typeMessage() {
+function typeText() {
   if (charIndex < message.length) {
-    loveLine += message[charIndex];
+    loveEl.innerHTML = message.slice(0, charIndex + 1) + '<span class="cursor">▊</span>';
     charIndex++;
-    renderTyping();
-    setTimeout(typeMessage, 110);
+    setTimeout(typeText, 100);
   } else {
-    renderTyping();
-    setTimeout(drawFinal, 600);
+    loveEl.textContent = message;
+    heartsEl.classList.add('show');
   }
 }
 
-function renderTyping() {
-  const cursor = charIndex < message.length ? "▊" : "";
-  stage.innerHTML =
-    `<span>${frames[frames.length - 1].replace(/ /g, '&nbsp;')}</span>\n\n` +
-    `<span class="love">${loveLine}${cursor}</span>`;
-}
-
-function drawFinal() {
-  stage.innerHTML =
-    `<span>${frames[frames.length - 1].replace(/ /g, '&nbsp;')}</span>\n\n` +
-    `<span class="love">${message}</span>\n` +
-    `<span class="heart">${hearts.join(" ")}</span>`;
-}
-
-animateOpen();
+setTimeout(animateFlower, 500);
 </script>
 </body>
 </html>
- 
